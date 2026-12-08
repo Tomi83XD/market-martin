@@ -7,6 +7,7 @@ import CategoryFilter from './components/CategoryFilter';
 import SearchBar from './components/SearchBar';
 import ProductGroup from './components/ProductGroup';
 import BulkPriceModal from './components/BulkPriceModal';
+import AddProductModal from './components/AddProductModal';
 import ExportModal from './components/ExportModal';
 import Toast from './components/Toast';
 
@@ -20,6 +21,7 @@ export default function App() {
     lastSavedAt,
     version,
     modifiedCount,
+    addProduct,
     updatePrice,
     bulkAdjust,
     resetPrices,
@@ -29,6 +31,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [onlyModified, setOnlyModified] = useState(false);
   const [bulkScope, setBulkScope] = useState(null);
+  const [addOpen, setAddOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [dirtyIds, setDirtyIds] = useState(() => new Set());
   const [toast, setToast] = useState(null);
@@ -86,6 +89,14 @@ export default function App() {
 
   const visibleCount = groups.reduce((total, group) => total + group.items.length, 0);
 
+  const handleAddProduct = useCallback(
+    async (data) => {
+      await addProduct(data);
+      notify('Producto agregado a Firebase');
+    },
+    [addProduct, notify],
+  );
+
   const handleSave = useCallback(
     async (id, price) => {
       try {
@@ -134,6 +145,7 @@ export default function App() {
             lastSavedAt={lastSavedAt}
             modifiedCount={modifiedCount}
             sessionCount={sessionChanged.size}
+            onAdd={() => setAddOpen(true)}
             onBulk={() => setBulkScope(category)}
             onExport={() => setExportOpen(true)}
             onReset={handleReset}
@@ -197,6 +209,15 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {addOpen && (
+        <AddProductModal
+          categories={CATEGORIES}
+          initialCategory={category}
+          onAdd={handleAddProduct}
+          onClose={() => setAddOpen(false)}
+        />
+      )}
 
       {bulkScope && (
         <BulkPriceModal

@@ -22,7 +22,16 @@ function SaveStatus({ pendingCount, lastSavedAt }) {
 const buttonBase =
   'inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500';
 
-export default function Header({ pendingCount, lastSavedAt, modifiedCount, sessionCount, onBulk, onExport, onReset }) {
+export default function Header({
+  pendingCount,
+  lastSavedAt,
+  modifiedCount,
+  sessionCount,
+  onAdd,
+  onBulk,
+  onExport,
+  onReset,
+}) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0">
@@ -38,7 +47,10 @@ export default function Header({ pendingCount, lastSavedAt, modifiedCount, sessi
           </span>
         </div>
       </div>
-      <div className="grid grid-cols-3 gap-2 sm:flex">
+      <div className="grid grid-cols-2 gap-2 sm:flex">
+        <button type="button" onClick={onAdd} className={`${buttonBase} bg-emerald-600 text-white hover:bg-emerald-700`}>
+          <span>+ Producto</span>
+        </button>
         <button type="button" onClick={onBulk} className={`${buttonBase} bg-indigo-600 text-white hover:bg-indigo-700`}>
           <PercentIcon />
           <span>Ajuste<span className="hidden sm:inline"> masivo</span></span>

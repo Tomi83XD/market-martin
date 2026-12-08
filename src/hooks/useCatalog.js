@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { collection, doc, onSnapshot, updateDoc, writeBatch } from 'firebase/firestore';
+import { collection, doc, onSnapshot, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../firebase/config';
 import { INITIAL_PRODUCTS } from '../data/catalog';
 import { applyPercent } from '../utils/price';
@@ -25,23 +25,11 @@ export function useCatalog() {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
-    let seeded = false;
     const colRef = collection(db, COLLECTION_NAME);
 
     const unsubscribe = onSnapshot(
       colRef,
-      async (snapshot) => {
-        if (snapshot.empty && !seeded) {
-          seeded = true;
-          try {
-            await seedInitialProducts();
-          } catch (err) {
-            setError(err.message);
-            setLoading(false);
-          }
-          return;
-        }
-
+      (snapshot) => {
         const items = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
         setProducts(items);
         setLoading(false);
@@ -64,6 +52,24 @@ export function useCatalog() {
     });
     setLastSavedAt(new Date());
   }, []);
+
+  const addProduct = useCallback(
+    async ({ name, category, price, sku }) => {
+      const ref = doc(collection(db, COLLECTION_NAME));
+      const newProduct = {
+        id: ref.id,
+        name: name.trim(),
+        category,
+        price,
+        sku: sku.trim(),
+        updatedAt: new Date().toISOString(),
+      };
+      await setDoc(ref, newProduct);
+      markSession([ref.id]);
+      return newProduct;
+    },
+    [markSession],
+  );
 
   const updatePrice = useCallback(
     async (id, price) => {
@@ -118,6 +124,7 @@ export function useCatalog() {
     lastSavedAt,
     version,
     modifiedCount,
+    addProduct,
     updatePrice,
     bulkAdjust,
     resetPrices,
