@@ -94,10 +94,15 @@ export default function App() {
 
   const groups = useMemo(() => {
     const term = normalizeText(query.trim());
+    const categoryNameMap = new Map(categories.map((c) => [c.id, normalizeText(c.name)]));
     const filtered = products.filter(
       (product) =>
         (category === 'all' || product.category === category) &&
-        (!term || normalizeText(product.name).includes(term) || normalizeText(product.sku).includes(term)),
+        (!term ||
+          normalizeText(product.name).includes(term) ||
+          normalizeText(product.sku).includes(term) ||
+          (categoryNameMap.get(product.category) ?? '').includes(term) ||
+          normalizeText(product.category).includes(term)),
     );
 
     const knownIds = new Set(categories.map((c) => c.id));
