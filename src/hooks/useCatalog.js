@@ -75,6 +75,17 @@ export function useCatalog(enabled = true) {
     [markSession],
   );
 
+  const updateName = useCallback(
+    async (id, name) => {
+      const trimmed = name.trim();
+      if (!trimmed) return;
+      const updatedAt = new Date().toISOString();
+      await updateDoc(doc(db, COLLECTION_NAME, id), { name: trimmed, updatedAt });
+      markSession([id]);
+    },
+    [markSession],
+  );
+
   const deleteProduct = useCallback(async (id) => {
     await deleteDoc(doc(db, COLLECTION_NAME, id));
     setLastSavedAt(new Date());
@@ -111,6 +122,7 @@ export function useCatalog(enabled = true) {
     lastSavedAt,
     addProduct,
     updatePrice,
+    updateName,
     deleteProduct,
     bulkAdjust,
   };

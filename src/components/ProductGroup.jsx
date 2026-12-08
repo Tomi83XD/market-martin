@@ -1,7 +1,7 @@
 import ProductPriceRow from './ProductPriceRow';
 import { PercentIcon } from './icons';
 
-export default function ProductGroup({ category, items, sessionChanged, onSave, onDelete, onDirtyChange, onBulk }) {
+export default function ProductGroup({ category, items, sessionChanged, onSave, onSaveName, onDelete, onDirtyChange, onBulk }) {
   return (
     <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <header className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-2.5 dark:border-slate-800 dark:bg-slate-800/70">
@@ -28,6 +28,7 @@ export default function ProductGroup({ category, items, sessionChanged, onSave, 
             currency={category.currency}
             changedInSession={sessionChanged.has(product.id)}
             onSave={onSave}
+            onSaveName={onSaveName}
             onDelete={onDelete}
             onDirtyChange={onDirtyChange}
           />

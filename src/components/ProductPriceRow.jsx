@@ -10,13 +10,28 @@ function Badge({ children }) {
   );
 }
 
-export default function ProductPriceRow({ product, currency, changedInSession, onSave, onDelete, onDirtyChange }) {
+export default function ProductPriceRow({
+  product,
+  currency,
+  changedInSession,
+  onSave,
+  onSaveName,
+  onDelete,
+  onDirtyChange,
+}) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const inputRef = useRef(null);
 
-  const isDirty = editing && parsePrice(draft) !== product.price;
+  const [editingName, setEditingName] = useState(false);
+  const [nameDraft, setNameDraft] = useState('');
+  const [nameError, setNameError] = useState('');
+  const nameInputRef = useRef(null);
+
+  const isPriceDirty = editing && parsePrice(draft) !== product.price;
+  const isNameDirty = editingName && nameDraft.trim() !== product.name;
+  const isDirty = isPriceDirty || isNameDirty;
 
   useEffect(() => {
     onDirtyChange(product.id, isDirty);
@@ -27,6 +42,10 @@ export default function ProductPriceRow({ product, currency, changedInSession, o
   useEffect(() => {
     if (editing) inputRef.current?.select();
   }, [editing]);
+
+  useEffect(() => {
+    if (editingName) nameInputRef.current?.select();
+  }, [editingName]);
 
   const startEdit = () => {
     setDraft(toEditableString(product.price));
@@ -61,6 +80,39 @@ export default function ProductPriceRow({ product, currency, changedInSession, o
     }
   };
 
+  const startEditName = () => {
+    setNameDraft(product.name);
+    setNameError('');
+    setEditingName(true);
+  };
+
+  const cancelName = () => {
+    setEditingName(false);
+    setNameError('');
+  };
+
+  const saveName = () => {
+    const trimmed = nameDraft.trim();
+    if (!trimmed) {
+      setNameError('El nombre no puede estar vacío');
+      nameInputRef.current?.focus();
+      return;
+    }
+    if (trimmed !== product.name) onSaveName(product.id, trimmed);
+    setEditingName(false);
+    setNameError('');
+  };
+
+  const handleNameKeyDown = (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      saveName();
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      cancelName();
+    }
+  };
+
   const keepFocus = (event) => event.preventDefault();
 
   return (
@@ -74,10 +126,64 @@ export default function ProductPriceRow({ product, currency, changedInSession, o
       )}
 
       <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-1.5">
-          <p className="font-medium text-slate-900 dark:text-slate-100">{product.name}</p>
-          {changedInSession && <Badge>Esta sesión</Badge>}
-        </div>
+        {editingName ? (
+          <div className="space-y-1">
+            <div className="flex items-center gap-1.5">
+              <input
+                ref={nameInputRef}
+                type="text"
+                value={nameDraft}
+                onChange={(event) => {
+                  setNameDraft(event.target.value);
+                  setNameError('');
+                }}
+                onKeyDown={handleNameKeyDown}
+                onBlur={() => !isNameDirty && cancelName()}
+                aria-label={`Nuevo nombre para ${product.name}`}
+                aria-invalid={Boolean(nameError)}
+                className={`w-full max-w-md rounded-lg border bg-white px-2.5 py-1 text-sm font-medium text-slate-900 focus:outline-none focus:ring-2 dark:bg-slate-800 dark:text-slate-100 ${
+                  nameError
+                    ? 'border-red-400 focus:ring-red-200'
+                    : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200 dark:border-slate-600'
+                }`}
+              />
+              <button
+                type="button"
+                onMouseDown={keepFocus}
+                onClick={saveName}
+                aria-label="Guardar nombre"
+                title="Guardar (Enter)"
+                className="rounded-lg bg-emerald-600 p-1.5 text-white hover:bg-emerald-700"
+              >
+                <CheckIcon />
+              </button>
+              <button
+                type="button"
+                onMouseDown={keepFocus}
+                onClick={cancelName}
+                aria-label="Cancelar edición de nombre"
+                title="Cancelar (Esc)"
+                className="rounded-lg border border-slate-300 bg-white p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+              >
+                <XIcon />
+              </button>
+            </div>
+            {nameError && <p className="text-xs text-red-600 dark:text-red-400">{nameError}</p>}
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={startEditName}
+              title="Editar nombre"
+              className="group inline-flex items-center gap-1.5 rounded-md text-left font-medium text-slate-900 hover:text-indigo-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-100 dark:hover:text-indigo-400"
+            >
+              <span>{product.name}</span>
+              <PencilIcon className="h-3.5 w-3.5 shrink-0 text-slate-300 group-hover:text-indigo-500 dark:text-slate-600" />
+            </button>
+            {changedInSession && <Badge>Esta sesión</Badge>}
+          </div>
+        )}
         <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
           {product.sku && <span className="font-mono">{product.sku}</span>}
           {product.sku && ' · '}
@@ -102,7 +208,7 @@ export default function ProductPriceRow({ product, currency, changedInSession, o
                   setError('');
                 }}
                 onKeyDown={handleKeyDown}
-                onBlur={() => !isDirty && cancel()}
+                onBlur={() => !isPriceDirty && cancel()}
                 aria-label={`Nuevo precio para ${product.name}`}
                 aria-invalid={Boolean(error)}
                 className={`w-full rounded-lg border bg-white py-1.5 pl-12 pr-3 text-right text-base font-semibold tabular-nums text-slate-900 focus:outline-none focus:ring-2 sm:w-40 dark:bg-slate-800 dark:text-slate-100 ${

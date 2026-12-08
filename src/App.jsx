@@ -40,6 +40,7 @@ export default function App() {
     lastSavedAt,
     addProduct,
     updatePrice,
+    updateName,
     deleteProduct,
     bulkAdjust,
   } = useCatalog(enabled);
@@ -143,6 +144,18 @@ export default function App() {
       }
     },
     [updatePrice, notify],
+  );
+
+  const handleSaveName = useCallback(
+    async (id, name) => {
+      try {
+        await updateName(id, name);
+        notify('Nombre actualizado en Firebase');
+      } catch {
+        notify('Error al actualizar nombre');
+      }
+    },
+    [updateName, notify],
   );
 
   const handleDeleteProduct = useCallback(
@@ -258,6 +271,7 @@ export default function App() {
               items={items}
               sessionChanged={sessionChanged}
               onSave={handleSave}
+              onSaveName={handleSaveName}
               onDelete={handleDeleteProduct}
               onDirtyChange={handleDirtyChange}
               onBulk={setBulkScope}
