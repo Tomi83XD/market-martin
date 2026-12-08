@@ -13,6 +13,7 @@ import ProductGroup from './components/ProductGroup';
 import BulkPriceModal from './components/BulkPriceModal';
 import AddProductModal from './components/AddProductModal';
 import ManageCategoriesModal from './components/ManageCategoriesModal';
+import ImportJsonModal from './components/ImportJsonModal';
 import ExportModal from './components/ExportModal';
 import Toast from './components/Toast';
 
@@ -48,6 +49,7 @@ export default function App() {
   const [bulkScope, setBulkScope] = useState(null);
   const [addOpen, setAddOpen] = useState(false);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
   const [exportOpen, setExportOpen] = useState(false);
   const [dirtyIds, setDirtyIds] = useState(() => new Set());
   const [toast, setToast] = useState(null);
@@ -217,6 +219,7 @@ export default function App() {
             onManageCategories={() => setCategoriesOpen(true)}
             onAdd={() => (categories.length ? setAddOpen(true) : setCategoriesOpen(true))}
             onBulk={() => setBulkScope(category)}
+            onImport={() => setImportOpen(true)}
             onExport={() => setExportOpen(true)}
             onLogout={() => signOut(auth)}
           />
@@ -318,6 +321,15 @@ export default function App() {
           initialScope={bulkScope}
           onApply={handleBulkApply}
           onClose={() => setBulkScope(null)}
+        />
+      )}
+
+      {importOpen && (
+        <ImportJsonModal
+          existingCategories={categories}
+          existingProducts={products}
+          onClose={() => setImportOpen(false)}
+          onNotify={notify}
         />
       )}
 

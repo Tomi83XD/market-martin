@@ -22,7 +22,11 @@ export function formatPrice(value, currency = 'ARS') {
   return priceFormatters.get(currency).format(value);
 }
 
-export const formatDate = (iso) => dateFormatter.format(new Date(iso));
+export function formatDate(value) {
+  if (!value) return 'Recién';
+  const date = typeof value?.toDate === 'function' ? value.toDate() : new Date(value);
+  return Number.isNaN(date.getTime()) ? 'Recién' : dateFormatter.format(date);
+}
 
 export function parseDecimal(input) {
   let text = String(input ?? '').trim().replace(/\s/g, '');

@@ -1,4 +1,4 @@
-import { DownloadIcon, MoonIcon, PercentIcon, SunIcon, TagIcon } from './icons';
+import { DownloadIcon, MoonIcon, PercentIcon, SunIcon, TagIcon, UploadIcon } from './icons';
 
 function SaveStatus({ pendingCount, lastSavedAt }) {
   if (pendingCount > 0) {
@@ -31,6 +31,7 @@ export default function Header({
   onManageCategories,
   onAdd,
   onBulk,
+  onImport,
   onExport,
   onLogout,
 }) {
@@ -65,6 +66,14 @@ export default function Header({
         <button type="button" onClick={onBulk} className={`${buttonBase} bg-indigo-600 text-white hover:bg-indigo-700`}>
           <PercentIcon />
           <span>Ajuste</span>
+        </button>
+        <button
+          type="button"
+          onClick={onImport}
+          className={`${buttonBase} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700`}
+        >
+          <UploadIcon />
+          <span>Importar JSON</span>
         </button>
         <button
           type="button"

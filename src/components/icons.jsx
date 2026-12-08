@@ -113,3 +113,10 @@ export const TagIcon = (props) => (
     <path d="M7 7h.01" />
   </Icon>
 );
+
+export const UploadIcon = (props) => (
+  <Icon {...props}>
+    <path d="M12 15V3m0 0-4 4m4-4 4 4" />
+    <path d="M5 21h14" />
+  </Icon>
+);

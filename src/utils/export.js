@@ -15,7 +15,10 @@ export function buildExportRows(products, categories = []) {
         categoryName: category.name,
         currency: category.currency,
         price: product.price,
-        updatedAt: product.updatedAt,
+        updatedAt:
+          typeof product.updatedAt?.toDate === 'function'
+            ? product.updatedAt.toDate().toISOString()
+            : (product.updatedAt ?? ''),
       };
     });
 }
