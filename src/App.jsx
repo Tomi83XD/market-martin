@@ -13,6 +13,8 @@ import Toast from './components/Toast';
 export default function App() {
   const {
     products,
+    loading,
+    error,
     originalPrices,
     sessionChanged,
     lastSavedAt,
@@ -85,23 +87,35 @@ export default function App() {
   const visibleCount = groups.reduce((total, group) => total + group.items.length, 0);
 
   const handleSave = useCallback(
-    (id, price) => {
-      updatePrice(id, price);
-      notify('Precio guardado');
+    async (id, price) => {
+      try {
+        await updatePrice(id, price);
+        notify('Precio guardado en Firebase');
+      } catch {
+        notify('Error al guardar en Firebase');
+      }
     },
     [updatePrice, notify],
   );
 
-  const handleBulkApply = (scope, percent) => {
-    const count = bulkAdjust(scope, percent);
-    setBulkScope(null);
-    notify(count ? `Ajuste de ${percent > 0 ? '+' : ''}${percent}% aplicado a ${count} productos` : 'No hubo cambios');
+  const handleBulkApply = async (scope, percent) => {
+    try {
+      const count = await bulkAdjust(scope, percent);
+      setBulkScope(null);
+      notify(count ? `Ajuste de ${percent > 0 ? '+' : ''}${percent}% aplicado a ${count} productos` : 'No hubo cambios');
+    } catch {
+      notify('Error al aplicar ajuste masivo');
+    }
   };
 
-  const handleReset = () => {
+  const handleReset = async () => {
     if (window.confirm('¿Restablecer todos los precios a sus valores iniciales? Se perderán las modificaciones.')) {
-      resetPrices();
-      notify('Precios restablecidos');
+      try {
+        await resetPrices();
+        notify('Precios restablecidos en Firebase');
+      } catch {
+        notify('Error al restablecer precios');
+      }
     }
   };
 
@@ -151,7 +165,16 @@ export default function App() {
           Mostrando {visibleCount} de {products.length} productos · Tocá un precio para editarlo
         </p>
 
-        {groups.length ? (
+        {loading ? (
+          <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500">
+            Conectando con Firebase…
+          </div>
+        ) : error ? (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-6 py-8 text-center text-sm text-red-700">
+            <p className="font-semibold">Error de conexión con Firestore</p>
+            <p className="mt-1 text-xs text-red-600">{error}</p>
+          </div>
+        ) : groups.length ? (
           groups.map(({ category: cat, items }) => (
             <ProductGroup
               key={cat.id}
