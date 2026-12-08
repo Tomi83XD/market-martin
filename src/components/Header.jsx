@@ -31,6 +31,7 @@ export default function Header({
   onBulk,
   onExport,
   onReset,
+  onLogout,
 }) {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -72,6 +73,16 @@ export default function Header({
           <ResetIcon />
           <span>Restablecer</span>
         </button>
+        {onLogout && (
+          <button
+            type="button"
+            onClick={onLogout}
+            className={`${buttonBase} border border-slate-300 bg-white text-slate-600 hover:bg-slate-50`}
+            title="Cerrar sesión"
+          >
+            Salir
+          </button>
+        )}
       </div>
     </div>
   );

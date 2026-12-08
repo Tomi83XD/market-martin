@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { onAuthStateChanged, signOut } from 'firebase/auth';
+import { auth } from './firebase/config';
 import { CATEGORIES } from './data/catalog';
 import { useCatalog } from './hooks/useCatalog';
 import { normalizeText } from './utils/price';
 import Header from './components/Header';
+import LoginScreen from './components/LoginScreen';
 import CategoryFilter from './components/CategoryFilter';
 import SearchBar from './components/SearchBar';
 import ProductGroup from './components/ProductGroup';
@@ -12,6 +15,17 @@ import ExportModal from './components/ExportModal';
 import Toast from './components/Toast';
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [authReady, setAuthReady] = useState(false);
+
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthReady(true);
+    });
+    return () => unsubscribe();
+  }, []);
+
   const {
     products,
     loading,
@@ -25,7 +39,7 @@ export default function App() {
     updatePrice,
     bulkAdjust,
     resetPrices,
-  } = useCatalog();
+  } = useCatalog(Boolean(user));
 
   const [category, setCategory] = useState('all');
   const [query, setQuery] = useState('');
@@ -136,6 +150,18 @@ export default function App() {
     setOnlyModified(false);
   };
 
+  if (!authReady) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-100 text-sm text-slate-500">
+        Verificando sesión…
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginScreen />;
+  }
+
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900">
       <div className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
@@ -149,6 +175,7 @@ export default function App() {
             onBulk={() => setBulkScope(category)}
             onExport={() => setExportOpen(true)}
             onReset={handleReset}
+            onLogout={() => signOut(auth)}
           />
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <SearchBar value={query} onChange={setQuery} />

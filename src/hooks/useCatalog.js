@@ -16,7 +16,7 @@ async function seedInitialProducts() {
   await batch.commit();
 }
 
-export function useCatalog() {
+export function useCatalog(enabled = true) {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -25,6 +25,13 @@ export function useCatalog() {
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
+    if (!enabled) {
+      setProducts([]);
+      setLoading(false);
+      return undefined;
+    }
+
+    setLoading(true);
     const colRef = collection(db, COLLECTION_NAME);
 
     const unsubscribe = onSnapshot(
@@ -42,7 +49,7 @@ export function useCatalog() {
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [enabled]);
 
   const markSession = useCallback((ids) => {
     setSessionChanged((prev) => {
