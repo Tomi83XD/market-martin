@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { collection, deleteDoc, doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc } from 'firebase/firestore';
 import { db } from '../firebase/config';
 
 const COLLECTION_NAME = 'categories';
@@ -44,6 +44,12 @@ export function useCategories(enabled = true) {
     return newCategory;
   }, []);
 
+  const updateCategoryName = useCallback(async (id, name) => {
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    await updateDoc(doc(db, COLLECTION_NAME, id), { name: trimmed });
+  }, []);
+
   const deleteCategory = useCallback(async (id) => {
     await deleteDoc(doc(db, COLLECTION_NAME, id));
   }, []);
@@ -52,6 +58,7 @@ export function useCategories(enabled = true) {
     categories,
     loading,
     addCategory,
+    updateCategoryName,
     deleteCategory,
   };
 }

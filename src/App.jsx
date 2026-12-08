@@ -31,7 +31,7 @@ export default function App() {
   }, []);
 
   const enabled = Boolean(user);
-  const { categories, addCategory, deleteCategory } = useCategories(enabled);
+  const { categories, addCategory, updateCategoryName, deleteCategory } = useCategories(enabled);
   const {
     products,
     loading,
@@ -179,6 +179,18 @@ export default function App() {
     [addCategory, notify],
   );
 
+  const handleRenameCategory = useCallback(
+    async (id, name) => {
+      try {
+        await updateCategoryName(id, name);
+        notify('Clase renombrada en Firebase');
+      } catch {
+        notify('Error al renombrar clase');
+      }
+    },
+    [updateCategoryName, notify],
+  );
+
   const handleDeleteCategory = useCallback(
     async (id) => {
       try {
@@ -276,6 +288,7 @@ export default function App() {
               sessionChanged={sessionChanged}
               onSave={handleSave}
               onSaveName={handleSaveName}
+              onRenameCategory={handleRenameCategory}
               onDelete={handleDeleteProduct}
               onDirtyChange={handleDirtyChange}
               onBulk={setBulkScope}
@@ -318,6 +331,7 @@ export default function App() {
           categories={categories}
           counts={counts}
           onAdd={handleAddCategory}
+          onRename={handleRenameCategory}
           onDelete={handleDeleteCategory}
           onClose={() => setCategoriesOpen(false)}
         />

@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import Modal from './Modal';
 import { CURRENCIES } from '../data/catalog';
-import { TrashIcon } from './icons';
+import { CheckIcon, PencilIcon, TrashIcon, XIcon } from './icons';
 
-export default function ManageCategoriesModal({ categories, counts, onAdd, onDelete, onClose }) {
+export default function ManageCategoriesModal({ categories, counts, onAdd, onRename, onDelete, onClose }) {
   const [name, setName] = useState('');
   const [currency, setCurrency] = useState('ARS');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  const [editingId, setEditingId] = useState(null);
+  const [editDraft, setEditDraft] = useState('');
 
   const handleSubmit = async (event) => {
     event.preventDefault();
@@ -33,6 +36,24 @@ export default function ManageCategoriesModal({ categories, counts, onAdd, onDel
     }
   };
 
+  const startEdit = (cat) => {
+    setEditingId(cat.id);
+    setEditDraft(cat.name);
+    setError('');
+  };
+
+  const saveEdit = async (cat) => {
+    const trimmed = editDraft.trim();
+    if (!trimmed) {
+      setError('El nombre de la clase no puede estar vacío');
+      return;
+    }
+    if (trimmed !== cat.name) {
+      await onRename(cat.id, trimmed);
+    }
+    setEditingId(null);
+  };
+
   const handleDelete = async (category) => {
     const productCount = counts[category.id] ?? 0;
     const msg = productCount
@@ -45,7 +66,7 @@ export default function ManageCategoriesModal({ categories, counts, onAdd, onDel
   return (
     <Modal
       title="Administrar clases"
-      description="Creá o borrá las clases / categorías de tus productos."
+      description="Creá, renombrá o borrá las clases / categorías de tus productos."
       onClose={onClose}
       footer={
         <button
@@ -94,20 +115,68 @@ export default function ManageCategoriesModal({ categories, counts, onAdd, onDel
         <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 dark:divide-slate-700 dark:border-slate-700">
           {categories.map((cat) => (
             <li key={cat.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
-              <div>
-                <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{cat.name}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {cat.currency} · {counts[cat.id] ?? 0} productos
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => handleDelete(cat)}
-                aria-label={`Borrar ${cat.name}`}
-                className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50 dark:hover:text-red-400"
-              >
-                <TrashIcon />
-              </button>
+              {editingId === cat.id ? (
+                <div className="flex flex-1 items-center gap-1.5">
+                  <input
+                    type="text"
+                    autoFocus
+                    value={editDraft}
+                    onChange={(event) => setEditDraft(event.target.value)}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault();
+                        saveEdit(cat);
+                      } else if (event.key === 'Escape') {
+                        setEditingId(null);
+                      }
+                    }}
+                    className="flex-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-100"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => saveEdit(cat)}
+                    aria-label="Guardar nombre"
+                    className="rounded-lg bg-emerald-600 p-1.5 text-white hover:bg-emerald-700"
+                  >
+                    <CheckIcon />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingId(null)}
+                    aria-label="Cancelar"
+                    className="rounded-lg border border-slate-300 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-800"
+                  >
+                    <XIcon />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div>
+                    <p className="text-sm font-medium text-slate-900 dark:text-slate-100">{cat.name}</p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      {cat.currency} · {counts[cat.id] ?? 0} productos
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      onClick={() => startEdit(cat)}
+                      aria-label={`Renombrar ${cat.name}`}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-indigo-50 hover:text-indigo-600 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-400"
+                    >
+                      <PencilIcon />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(cat)}
+                      aria-label={`Borrar ${cat.name}`}
+                      className="rounded-lg p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                    >
+                      <TrashIcon />
+                    </button>
+                  </div>
+                </>
+              )}
             </li>
           ))}
         </ul>
