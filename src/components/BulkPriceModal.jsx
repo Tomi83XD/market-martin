@@ -19,10 +19,18 @@ export default function BulkPriceModal({ categories, products, initialScope, onA
   const isValid = percent.trim() !== '' && !error;
   const signedPercent = direction === 'increase' ? value : -value;
 
-  const affected = useMemo(
-    () => products.filter((product) => scope === 'all' || product.category === scope),
-    [products, scope],
+  const sortedProducts = useMemo(
+    () => [...products].sort((a, b) => a.name.localeCompare(b.name, 'es')),
+    [products],
   );
+
+  const affected = useMemo(() => {
+    if (scope.startsWith('product:')) {
+      const targetId = scope.slice(8);
+      return products.filter((product) => product.id === targetId);
+    }
+    return products.filter((product) => scope === 'all' || product.category === scope);
+  }, [products, scope]);
 
   const preview = isValid ? affected.slice(0, 4) : [];
 
@@ -33,8 +41,8 @@ export default function BulkPriceModal({ categories, products, initialScope, onA
 
   return (
     <Modal
-      title="Ajuste masivo de precios"
-      description="Aplicá un porcentaje sobre una clase o sobre todo el catálogo."
+      title="Ajuste de precios por porcentaje"
+      description="Aplicá un porcentaje sobre todo el catálogo, una clase o un solo producto."
       onClose={onClose}
       footer={
         <>
@@ -62,14 +70,27 @@ export default function BulkPriceModal({ categories, products, initialScope, onA
           <select
             value={scope}
             onChange={(event) => setScope(event.target.value)}
-            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200"
+            className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
           >
             <option value="all">Todo el catálogo</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name} ({category.currency})
-              </option>
-            ))}
+            {categories.length > 0 && (
+              <optgroup label="Por clase">
+                {categories.map((category) => (
+                  <option key={category.id} value={category.id}>
+                    {category.name} ({category.currency})
+                  </option>
+                ))}
+              </optgroup>
+            )}
+            {sortedProducts.length > 0 && (
+              <optgroup label="Por producto">
+                {sortedProducts.map((product) => (
+                  <option key={product.id} value={`product:${product.id}`}>
+                    {product.name}
+                  </option>
+                ))}
+              </optgroup>
+            )}
           </select>
         </label>
 

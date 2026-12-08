@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckIcon, PencilIcon, TrashIcon, XIcon } from './icons';
+import { CheckIcon, PencilIcon, PercentIcon, TrashIcon, XIcon } from './icons';
 import { formatDate, formatPrice, parsePrice, toEditableString } from '../utils/price';
 
 function Badge({ children }) {
@@ -16,6 +16,7 @@ export default function ProductPriceRow({
   changedInSession,
   onSave,
   onSaveName,
+  onBulkProduct,
   onDelete,
   onDirtyChange,
 }) {
@@ -249,6 +250,15 @@ export default function ProductPriceRow({
             >
               {formatPrice(product.price, currency)}
               <PencilIcon className="h-4 w-4 text-slate-300 group-hover:text-indigo-500 dark:text-slate-600" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onBulkProduct(product.id)}
+              aria-label={`Ajustar porcentaje de ${product.name}`}
+              title="Ajustar por porcentaje"
+              className="rounded-lg p-2 text-slate-300 hover:bg-indigo-50 hover:text-indigo-600 dark:text-slate-600 dark:hover:bg-indigo-950/50 dark:hover:text-indigo-400"
+            >
+              <PercentIcon />
             </button>
             <button
               type="button"

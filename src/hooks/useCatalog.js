@@ -94,8 +94,13 @@ export function useCatalog(enabled = true) {
   const bulkAdjust = useCallback(
     async (scope, percent) => {
       const updatedAt = new Date().toISOString();
+      const targetProductId = scope.startsWith('product:') ? scope.slice(8) : null;
       const targets = products.filter((product) => {
-        if (scope !== 'all' && product.category !== scope) return false;
+        if (targetProductId) {
+          if (product.id !== targetProductId) return false;
+        } else if (scope !== 'all' && product.category !== scope) {
+          return false;
+        }
         return applyPercent(product.price, percent) !== product.price;
       });
 

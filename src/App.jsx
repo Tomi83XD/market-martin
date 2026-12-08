@@ -196,7 +196,11 @@ export default function App() {
     try {
       const count = await bulkAdjust(scope, percent);
       setBulkScope(null);
-      notify(count ? `Ajuste de ${percent > 0 ? '+' : ''}${percent}% aplicado a ${count} productos` : 'No hubo cambios');
+      notify(
+        count
+          ? `Ajuste de ${percent > 0 ? '+' : ''}${percent}% aplicado a ${count} ${count === 1 ? 'producto' : 'productos'}`
+          : 'No hubo cambios',
+      );
     } catch {
       notify('Error al aplicar ajuste masivo');
     }

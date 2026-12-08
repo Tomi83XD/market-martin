@@ -29,6 +29,7 @@ export default function ProductGroup({ category, items, sessionChanged, onSave, 
             changedInSession={sessionChanged.has(product.id)}
             onSave={onSave}
             onSaveName={onSaveName}
+            onBulkProduct={(id) => onBulk(`product:${id}`)}
             onDelete={onDelete}
             onDirtyChange={onDirtyChange}
           />
