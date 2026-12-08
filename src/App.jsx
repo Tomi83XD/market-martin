@@ -259,14 +259,14 @@ export default function App() {
           />
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
             <SearchBar value={query} onChange={setQuery} />
+            <CategoryFilter
+              categories={categories}
+              counts={counts}
+              total={products.length}
+              value={category}
+              onChange={setCategory}
+            />
           </div>
-          <CategoryFilter
-            categories={categories}
-            counts={counts}
-            total={products.length}
-            value={category}
-            onChange={setCategory}
-          />
         </div>
       </div>
 
