@@ -1,20 +1,9 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
-import { collection, doc, onSnapshot, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
+import { useCallback, useEffect, useState } from 'react';
+import { collection, deleteDoc, doc, onSnapshot, setDoc, updateDoc, writeBatch } from 'firebase/firestore';
 import { db } from '../firebase/config';
-import { INITIAL_PRODUCTS } from '../data/catalog';
 import { applyPercent } from '../utils/price';
 
 const COLLECTION_NAME = 'products';
-const ORIGINAL_PRICES = new Map(INITIAL_PRODUCTS.map((product) => [product.id, product.price]));
-
-async function seedInitialProducts() {
-  const batch = writeBatch(db);
-  INITIAL_PRODUCTS.forEach((product) => {
-    const ref = doc(db, COLLECTION_NAME, product.id);
-    batch.set(ref, product);
-  });
-  await batch.commit();
-}
 
 export function useCatalog(enabled = true) {
   const [products, setProducts] = useState([]);
@@ -22,7 +11,6 @@ export function useCatalog(enabled = true) {
   const [error, setError] = useState(null);
   const [sessionChanged, setSessionChanged] = useState(() => new Set());
   const [lastSavedAt, setLastSavedAt] = useState(null);
-  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     if (!enabled) {
@@ -87,6 +75,11 @@ export function useCatalog(enabled = true) {
     [markSession],
   );
 
+  const deleteProduct = useCallback(async (id) => {
+    await deleteDoc(doc(db, COLLECTION_NAME, id));
+    setLastSavedAt(new Date());
+  }, []);
+
   const bulkAdjust = useCallback(
     async (scope, percent) => {
       const updatedAt = new Date().toISOString();
@@ -110,30 +103,15 @@ export function useCatalog(enabled = true) {
     [products, markSession],
   );
 
-  const resetPrices = useCallback(async () => {
-    await seedInitialProducts();
-    setSessionChanged(new Set());
-    setLastSavedAt(new Date());
-    setVersion((value) => value + 1);
-  }, []);
-
-  const modifiedCount = useMemo(
-    () => products.filter((product) => product.price !== ORIGINAL_PRICES.get(product.id)).length,
-    [products],
-  );
-
   return {
     products,
     loading,
     error,
-    originalPrices: ORIGINAL_PRICES,
     sessionChanged,
     lastSavedAt,
-    version,
-    modifiedCount,
     addProduct,
     updatePrice,
+    deleteProduct,
     bulkAdjust,
-    resetPrices,
   };
 }

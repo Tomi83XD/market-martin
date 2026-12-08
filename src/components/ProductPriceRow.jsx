@@ -1,28 +1,22 @@
 import { useEffect, useRef, useState } from 'react';
-import { CheckIcon, PencilIcon, XIcon } from './icons';
+import { CheckIcon, PencilIcon, TrashIcon, XIcon } from './icons';
 import { formatDate, formatPrice, parsePrice, toEditableString } from '../utils/price';
 
-function Badge({ tone, children }) {
-  const tones = {
-    amber: 'bg-amber-100 text-amber-800 ring-amber-200',
-    indigo: 'bg-indigo-100 text-indigo-800 ring-indigo-200',
-  };
+function Badge({ children }) {
   return (
-    <span className={`inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-semibold ring-1 ring-inset ${tones[tone]}`}>
+    <span className="inline-flex items-center rounded-md bg-indigo-100 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-800 ring-1 ring-inset ring-indigo-200 dark:bg-indigo-950/70 dark:text-indigo-300 dark:ring-indigo-800">
       {children}
     </span>
   );
 }
 
-export default function ProductPriceRow({ product, currency, originalPrice, changedInSession, onSave, onDirtyChange }) {
+export default function ProductPriceRow({ product, currency, changedInSession, onSave, onDelete, onDirtyChange }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const inputRef = useRef(null);
 
   const isDirty = editing && parsePrice(draft) !== product.price;
-  const isModified = product.price !== originalPrice;
-  const diff = isModified && originalPrice > 0 ? ((product.price - originalPrice) / originalPrice) * 100 : null;
 
   useEffect(() => {
     onDirtyChange(product.id, isDirty);
@@ -72,8 +66,8 @@ export default function ProductPriceRow({ product, currency, originalPrice, chan
   return (
     <li
       className={`relative flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 ${
-        changedInSession ? 'bg-indigo-50/60' : ''
-      } ${isDirty ? 'bg-amber-50/70' : ''}`}
+        changedInSession ? 'bg-indigo-50/60 dark:bg-indigo-950/30' : ''
+      } ${isDirty ? 'bg-amber-50/70 dark:bg-amber-950/30' : ''}`}
     >
       {(changedInSession || isDirty) && (
         <span className={`absolute inset-y-0 left-0 w-1 ${isDirty ? 'bg-amber-400' : 'bg-indigo-500'}`} />
@@ -81,11 +75,10 @@ export default function ProductPriceRow({ product, currency, originalPrice, chan
 
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <p className="font-medium text-slate-900">{product.name}</p>
-          {isModified && <Badge tone="amber">Modificado</Badge>}
-          {changedInSession && <Badge tone="indigo">Esta sesión</Badge>}
+          <p className="font-medium text-slate-900 dark:text-slate-100">{product.name}</p>
+          {changedInSession && <Badge>Esta sesión</Badge>}
         </div>
-        <p className="mt-0.5 text-xs text-slate-500">
+        <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
           {product.sku && <span className="font-mono">{product.sku}</span>}
           {product.sku && ' · '}
           Actualizado {formatDate(product.updatedAt)}
@@ -112,8 +105,10 @@ export default function ProductPriceRow({ product, currency, originalPrice, chan
                 onBlur={() => !isDirty && cancel()}
                 aria-label={`Nuevo precio para ${product.name}`}
                 aria-invalid={Boolean(error)}
-                className={`w-full rounded-lg border py-1.5 pl-12 pr-3 text-right text-base font-semibold tabular-nums text-slate-900 focus:outline-none focus:ring-2 sm:w-40 ${
-                  error ? 'border-red-400 focus:ring-red-200' : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200'
+                className={`w-full rounded-lg border bg-white py-1.5 pl-12 pr-3 text-right text-base font-semibold tabular-nums text-slate-900 focus:outline-none focus:ring-2 sm:w-40 dark:bg-slate-800 dark:text-slate-100 ${
+                  error
+                    ? 'border-red-400 focus:ring-red-200'
+                    : 'border-slate-300 focus:border-indigo-500 focus:ring-indigo-200 dark:border-slate-600'
                 }`}
               />
             </div>
@@ -133,35 +128,37 @@ export default function ProductPriceRow({ product, currency, originalPrice, chan
               onClick={cancel}
               aria-label="Cancelar edición"
               title="Cancelar (Esc)"
-              className="rounded-lg border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-100"
+              className="rounded-lg border border-slate-300 bg-white p-2 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
             >
               <XIcon />
             </button>
           </div>
         ) : (
-          <button
-            type="button"
-            onClick={startEdit}
-            title="Editar precio"
-            className="group inline-flex items-center justify-between gap-2 rounded-lg border border-transparent px-3 py-1.5 text-lg font-semibold tabular-nums text-slate-900 hover:border-slate-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 sm:justify-end"
-          >
-            {formatPrice(product.price, currency)}
-            <PencilIcon className="h-4 w-4 text-slate-300 group-hover:text-indigo-500" />
-          </button>
+          <div className="flex items-center justify-between gap-1 sm:justify-end">
+            <button
+              type="button"
+              onClick={startEdit}
+              title="Editar precio"
+              className="group inline-flex items-center gap-2 rounded-lg border border-transparent px-3 py-1.5 text-lg font-semibold tabular-nums text-slate-900 hover:border-slate-200 hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-100 dark:hover:border-slate-700 dark:hover:bg-slate-800"
+            >
+              {formatPrice(product.price, currency)}
+              <PencilIcon className="h-4 w-4 text-slate-300 group-hover:text-indigo-500 dark:text-slate-600" />
+            </button>
+            <button
+              type="button"
+              onClick={() => onDelete(product)}
+              aria-label={`Eliminar ${product.name}`}
+              title="Eliminar producto"
+              className="rounded-lg p-2 text-slate-300 hover:bg-red-50 hover:text-red-600 dark:text-slate-600 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+            >
+              <TrashIcon />
+            </button>
+          </div>
         )}
 
-        {error && <p className="text-xs text-red-600">{error}</p>}
-        {!error && isDirty && <p className="text-xs text-amber-700">Sin guardar · Enter guarda, Esc cancela</p>}
-        {!editing && isModified && (
-          <p className="px-3 text-xs text-slate-400 sm:text-right">
-            Original <span className="line-through">{formatPrice(originalPrice, currency)}</span>
-            {diff !== null && (
-              <span className={`ml-1.5 font-semibold ${diff > 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                {diff > 0 ? '+' : ''}
-                {diff.toFixed(1)}%
-              </span>
-            )}
-          </p>
+        {error && <p className="text-xs text-red-600 dark:text-red-400">{error}</p>}
+        {!error && isDirty && (
+          <p className="text-xs text-amber-700 dark:text-amber-400">Sin guardar · Enter guarda, Esc cancela</p>
         )}
       </div>
     </li>

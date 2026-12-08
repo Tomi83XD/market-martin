@@ -133,7 +133,7 @@ export default function BulkPriceModal({ categories, products, initialScope, onA
             <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500">Vista previa</p>
             <ul className="space-y-1.5 text-sm">
               {preview.map((product) => {
-                const { currency } = getCategory(product.category);
+                const { currency } = getCategory(categories, product.category);
                 return (
                   <li key={product.id} className="flex items-center justify-between gap-3">
                     <span className="truncate text-slate-700">{product.name}</span>

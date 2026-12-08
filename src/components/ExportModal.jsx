@@ -8,11 +8,11 @@ const FORMATS = {
   csv: { label: 'CSV', extension: 'csv', mime: 'text/csv', build: toCSV },
 };
 
-export default function ExportModal({ products, onClose, onNotify }) {
+export default function ExportModal({ products, categories, onClose, onNotify }) {
   const [format, setFormat] = useState('json');
   const textareaRef = useRef(null);
 
-  const rows = useMemo(() => buildExportRows(products), [products]);
+  const rows = useMemo(() => buildExportRows(products, categories), [products, categories]);
   const content = useMemo(() => FORMATS[format].build(rows), [format, rows]);
 
   const handleCopy = async () => {

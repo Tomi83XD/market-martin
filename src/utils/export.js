@@ -1,18 +1,12 @@
-import { CATEGORIES, getCategory } from '../data/catalog';
-
-const CATEGORY_ORDER = new Map(CATEGORIES.map((category, index) => [category.id, index]));
+import { getCategory } from '../data/catalog';
 
 const EXPORT_FIELDS = ['id', 'sku', 'name', 'category', 'categoryName', 'currency', 'price', 'updatedAt'];
 
-export function buildExportRows(products) {
+export function buildExportRows(products, categories = []) {
   return [...products]
-    .sort(
-      (a, b) =>
-        (CATEGORY_ORDER.get(a.category) ?? 99) - (CATEGORY_ORDER.get(b.category) ?? 99) ||
-        a.name.localeCompare(b.name, 'es'),
-    )
+    .sort((a, b) => a.name.localeCompare(b.name, 'es'))
     .map((product) => {
-      const category = getCategory(product.category);
+      const category = getCategory(categories, product.category);
       return {
         id: product.id,
         sku: product.sku ?? '',

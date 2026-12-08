@@ -10,12 +10,14 @@ function Chip({ active, label, count, onClick }) {
       className={`${chipBase} ${
         active
           ? 'border-indigo-600 bg-indigo-600 text-white'
-          : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400'
+          : 'border-slate-300 bg-white text-slate-700 hover:border-slate-400 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-slate-600'
       }`}
     >
       {label}
       <span
-        className={`rounded-full px-1.5 text-xs tabular-nums ${active ? 'bg-white/20' : 'bg-slate-100 text-slate-500'}`}
+        className={`rounded-full px-1.5 text-xs tabular-nums ${
+          active ? 'bg-white/20' : 'bg-slate-100 text-slate-500 dark:bg-slate-700 dark:text-slate-300'
+        }`}
       >
         {count}
       </span>
